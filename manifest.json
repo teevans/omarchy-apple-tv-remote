@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.teevans.apple-tv-remote",
+  "name": "Apple TV Remote",
+  "version": "1.1.0",
+  "author": "Thomas Evans",
+  "license": "MIT",
+  "description": "Keyboard-driven remote with discovery, pairing, and device switching",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Widget.qml"
+  },
+  "barWidget": {
+    "displayName": "Apple TV Remote",
+    "description": "Remote with navigation, playback, volume, power, discovery, and pairing",
+    "category": "Controls",
+    "defaultSection": "right",
+    "allowMultiple": false,
+    "defaults": {
+      "deviceName": "Apple TV",
+      "host": "Apple-TV.local"
+    },
+    "schema": [
+      {
+        "key": "deviceName",
+        "type": "string",
+        "label": "Apple TV name",
+        "defaultValue": "Apple TV"
+      },
+      {
+        "key": "host",
+        "type": "string",
+        "label": "Apple TV host",
+        "defaultValue": "Apple-TV.local"
+      }
+    ]
+  }
+}

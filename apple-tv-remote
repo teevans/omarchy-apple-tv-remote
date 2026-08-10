@@ -1,0 +1,180 @@
+#!/bin/bash
+
+set -euo pipefail
+
+DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+CLIENT_HOME="$DATA_HOME/io.github.teevans.apple-tv-remote"
+VENV="$CLIENT_HOME/venv"
+PYATV_PYTHON="$VENV/bin/python"
+PYATV_VERSION="0.18.0"
+SCRIPT_DIR="$(dirname "$(readlink -f "$0")")"
+SESSION_SCRIPT="${APPLE_TV_REMOTE_SESSION:-$SCRIPT_DIR/apple-tv-remote-session.py}"
+APPLE_TV_HOST="${APPLE_TV_HOST:-Apple-TV.local}"
+APPLE_TV_NAME="${APPLE_TV_NAME:-Apple TV}"
+
+usage() {
+  cat <<'EOF'
+Usage: apple-tv-remote [--host HOST] [--name NAME] ACTION
+
+Navigation:
+  up down left right select back home tv
+
+Playback and audio:
+  play-pause previous next volume-down volume-up
+
+Power and status:
+  wake sleep status
+
+Internal:
+  session
+
+The "home" action opens the tvOS home screen. The "tv" action presses the
+Apple TV remote's TV button, which may open the Apple TV app.
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+  --host)
+    [[ $# -ge 2 ]] || {
+      echo "apple-tv-remote: --host needs a value" >&2
+      exit 2
+    }
+    APPLE_TV_HOST="$2"
+    shift 2
+    ;;
+  --name)
+    [[ $# -ge 2 ]] || {
+      echo "apple-tv-remote: --name needs a value" >&2
+      exit 2
+    }
+    APPLE_TV_NAME="$2"
+    shift 2
+    ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  --)
+    shift
+    break
+    ;;
+  -*)
+    echo "apple-tv-remote: unknown option: $1" >&2
+    usage >&2
+    exit 2
+    ;;
+  *)
+    break
+    ;;
+  esac
+done
+
+[[ $# -eq 1 ]] || {
+  usage >&2
+  exit 2
+}
+
+install_client() {
+  if ! command -v python3 >/dev/null 2>&1; then
+    echo "apple-tv-remote: python3 is required" >&2
+    return 1
+  fi
+
+  if [[ ! -x "$PYATV_PYTHON" ]]; then
+    echo "apple-tv-remote: creating Python environment..." >&2
+    python3 -m venv "$VENV"
+  fi
+
+  if ! "$PYATV_PYTHON" -c \
+    "import importlib.metadata as m, sys; sys.exit(m.version('pyatv') != '$PYATV_VERSION')" \
+    >/dev/null 2>&1; then
+    echo "apple-tv-remote: installing pyatv $PYATV_VERSION..." >&2
+    "$PYATV_PYTHON" -m pip install \
+      --disable-pip-version-check \
+      --quiet \
+      "pyatv==$PYATV_VERSION"
+  fi
+}
+
+install_client
+
+if [[ -f "$HOME/.pyatv.conf" ]]; then
+  chmod 600 "$HOME/.pyatv.conf"
+fi
+
+# pyatv 0.18 needs an explicit event loop when its CLI runs on Python 3.14.
+# Initializing one here is harmless on older supported Python releases.
+PYATV_BOOTSTRAP='import asyncio; loop = asyncio.new_event_loop(); asyncio.set_event_loop(loop); from pyatv.scripts.atvremote import main; main()'
+
+run_remote() {
+  local target_ip
+  target_ip="$(getent ahostsv4 "$APPLE_TV_HOST" 2>/dev/null | awk 'NR == 1 { print $1 }')"
+  if [[ -z "$target_ip" ]]; then
+    echo "apple-tv-remote: could not resolve $APPLE_TV_HOST" >&2
+    return 1
+  fi
+
+  "$PYATV_PYTHON" -c "$PYATV_BOOTSTRAP" \
+    --scan-hosts "$target_ip" \
+    --scan-protocols companion \
+    --name "$APPLE_TV_NAME" \
+    --scan-timeout 1 \
+    "$@"
+}
+
+run_session() {
+  local target_ip
+  target_ip="$(getent ahostsv4 "$APPLE_TV_HOST" 2>/dev/null | awk 'NR == 1 { print $1 }')"
+  if [[ -z "$target_ip" ]]; then
+    echo "apple-tv-remote: could not resolve $APPLE_TV_HOST" >&2
+    return 1
+  fi
+  if [[ ! -f "$SESSION_SCRIPT" ]]; then
+    echo "apple-tv-remote: session backend is missing: $SESSION_SCRIPT" >&2
+    return 1
+  fi
+
+  exec "$PYATV_PYTHON" "$SESSION_SCRIPT" --host "$target_ip" --name "$APPLE_TV_NAME"
+}
+
+case "$1" in
+up | down | left | right | select | previous | next)
+  run_remote "$1"
+  ;;
+back)
+  run_remote menu
+  ;;
+home)
+  run_remote menu=2
+  ;;
+tv)
+  run_remote home
+  ;;
+play-pause)
+  run_remote play_pause
+  ;;
+volume-down)
+  run_remote volume_down
+  ;;
+volume-up)
+  run_remote volume_up
+  ;;
+wake)
+  run_remote turn_on
+  ;;
+sleep)
+  run_remote turn_off
+  ;;
+status)
+  run_remote power_state
+  ;;
+session)
+  run_session
+  ;;
+*)
+  echo "apple-tv-remote: unknown action: $1" >&2
+  usage >&2
+  exit 2
+  ;;
+esac
