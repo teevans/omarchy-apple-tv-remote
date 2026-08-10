@@ -473,9 +473,9 @@ BarWidget {
             RemoteKey { action: "up"; iconText: "󰜷"; keyWidth: 56; keyHeight: 48 }
             Item { width: 56; height: 48 }
 
-            RemoteKey { action: "left"; iconText: "󰜴"; keyWidth: 56; keyHeight: 48 }
+            RemoteKey { action: "left"; iconText: "󰜱"; keyWidth: 56; keyHeight: 48 }
             RemoteKey { action: "select"; text: "OK"; keyWidth: 56; keyHeight: 48 }
-            RemoteKey { action: "right"; iconText: "󰜵"; keyWidth: 56; keyHeight: 48 }
+            RemoteKey { action: "right"; iconText: "󰜴"; keyWidth: 56; keyHeight: 48 }
 
             Item { width: 56; height: 48 }
             RemoteKey { action: "down"; iconText: "󰜮"; keyWidth: 56; keyHeight: 48 }

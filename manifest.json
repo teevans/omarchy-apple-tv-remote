@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.teevans.apple-tv-remote",
   "name": "Apple TV Remote",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "author": "Thomas Evans",
   "license": "MIT",
   "description": "Keyboard-driven remote with discovery, pairing, and device switching",
