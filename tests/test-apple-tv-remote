@@ -1,0 +1,26 @@
+#!/bin/bash
+
+set -euo pipefail
+
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+test_root="$(mktemp -d /tmp/apple-tv-remote-test.XXXXXX)"
+trap 'rm -r -- "$test_root"' EXIT
+
+mkdir -p "$test_root/io.github.teevans.apple-tv-remote/venv/bin"
+ln -s "$repo_root/tests/fake-python" \
+  "$test_root/io.github.teevans.apple-tv-remote/venv/bin/python"
+
+mapfile -t arguments < <(
+  XDG_DATA_HOME="$test_root" \
+    APPLE_TV_HOST="does-not-resolve.invalid" \
+    APPLE_TV_NAME="Unconfigured Apple TV" \
+    "$repo_root/apple-tv-remote" session
+)
+
+[[ ${arguments[0]} == "$repo_root/apple-tv-remote-session.py" ]]
+[[ ${arguments[1]} == "--host" ]]
+[[ ${arguments[2]} == "does-not-resolve.invalid" ]]
+[[ ${arguments[3]} == "--name" ]]
+[[ ${arguments[4]} == "Unconfigured Apple TV" ]]
+
+echo "Session starts even when the preferred Apple TV hostname does not resolve."

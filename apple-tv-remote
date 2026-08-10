@@ -124,18 +124,15 @@ run_remote() {
 }
 
 run_session() {
-  local target_ip
-  target_ip="$(getent ahostsv4 "$APPLE_TV_HOST" 2>/dev/null | awk 'NR == 1 { print $1 }')"
-  if [[ -z "$target_ip" ]]; then
-    echo "apple-tv-remote: could not resolve $APPLE_TV_HOST" >&2
-    return 1
-  fi
   if [[ ! -f "$SESSION_SCRIPT" ]]; then
     echo "apple-tv-remote: session backend is missing: $SESSION_SCRIPT" >&2
     return 1
   fi
 
-  exec "$PYATV_PYTHON" "$SESSION_SCRIPT" --host "$target_ip" --name "$APPLE_TV_NAME"
+  # The backend must start even when the preferred host is unavailable. It
+  # reports the connection error but stays alive so the UI can discover and
+  # pair a different Apple TV.
+  exec "$PYATV_PYTHON" "$SESSION_SCRIPT" --host "$APPLE_TV_HOST" --name "$APPLE_TV_NAME"
 }
 
 case "$1" in

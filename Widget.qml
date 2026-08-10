@@ -59,8 +59,9 @@ BarWidget {
   }
 
   function sendRequest(request) {
-    if (!sessionProcess.running) return
+    if (!sessionProcess.running) return false
     sessionProcess.write(JSON.stringify(request) + "\n")
+    return true
   }
 
   function flushQueuedActions() {
@@ -87,9 +88,15 @@ BarWidget {
   }
 
   function scanDevices() {
-    scanning = true
-    statusText = "SCANNING"
-    sendRequest({ "op": "discover" })
+    processError = ""
+    if (sendRequest({ "op": "discover" })) {
+      scanning = true
+      statusText = "SCANNING"
+    } else {
+      scanning = false
+      statusText = "OFFLINE"
+      processError = "Remote session is not running"
+    }
   }
 
   function backToRemote() {
@@ -286,6 +293,7 @@ BarWidget {
     onExited: function() {
       root.sessionReady = false
       root.online = false
+      root.scanning = false
       root.statusText = root.reconnecting ? "RECONNECTING" : "OFFLINE"
       sessionRestart.restart()
     }

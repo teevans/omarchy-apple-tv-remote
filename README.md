@@ -68,6 +68,14 @@ rm -rf "${XDG_STATE_HOME:-$HOME/.local/state}/apple-tv-remote"
 
 Pairing credentials are stored by `pyatv` in `~/.pyatv.conf` with mode `0600`. Other `pyatv` clients may use the same file, so the uninstall command deliberately leaves it in place. Delete it manually only if you no longer need those credentials.
 
+## Development
+
+```bash
+omarchy plugin validate .
+shellcheck apple-tv-remote tests/fake-python tests/test-apple-tv-remote
+tests/test-apple-tv-remote
+```
+
 ## License
 
 [MIT](LICENSE)
