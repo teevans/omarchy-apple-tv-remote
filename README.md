@@ -34,15 +34,15 @@ Open the bar widget, choose **Devices**, select an Apple TV, and enter the four-
 
 | Key | Action |
 | --- | --- |
-| Arrow keys or H/J/K/L | Navigate |
+| Arrow keys or W/A/S/D | Navigate |
 | Enter | Select |
-| B | Back |
+| Backspace | Back |
 | G | Home screen |
 | T | TV button |
 | P | Play/pause |
 | - / + | Volume |
-| W / S | Wake / sleep |
-| D | Devices |
+| O / Z | Wake / sleep |
+| E | Devices |
 | Escape or Q | Close |
 
 ## Update

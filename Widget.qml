@@ -238,8 +238,17 @@ BarWidget {
     }
   }
 
+  function goBack() {
+    if (viewMode === "remote") sendAction("back")
+    else if (viewMode === "devices") backToRemote()
+  }
+
   function handleTextKey(text) {
     var key = String(text || "").toLowerCase()
+    if (key === "\b") {
+      goBack()
+      return
+    }
     if (viewMode === "devices") {
       if (key === "r") scanDevices()
       else if (key === "b") backToRemote()
@@ -248,13 +257,16 @@ BarWidget {
     }
     if (viewMode !== "remote") return
 
-    if (key === "b") sendAction("back")
-    else if (key === "d") openDevices()
+    if (key === "w") sendAction("up")
+    else if (key === "a") sendAction("left")
+    else if (key === "s") sendAction("down")
+    else if (key === "d") sendAction("right")
+    else if (key === "e") openDevices()
     else if (key === "g") sendAction("home")
     else if (key === "t") sendAction("tv")
     else if (key === "p") sendAction("play-pause")
-    else if (key === "w") sendAction("wake")
-    else if (key === "s") sendAction("sleep")
+    else if (key === "o") sendAction("wake")
+    else if (key === "z") sendAction("sleep")
     else if (key === "+" || key === "=") sendAction("volume-up")
     else if (key === "-" || key === "_") sendAction("volume-down")
     else if (key === "q") close()
@@ -268,6 +280,12 @@ BarWidget {
 
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
+
+  Shortcut {
+    sequence: "Backspace"
+    enabled: root.popupOpen && !pinInput.activeFocus
+    onActivated: root.goBack()
+  }
 
   Process {
     id: sessionProcess
@@ -551,11 +569,11 @@ BarWidget {
 
             Repeater {
               model: [
-                "[HJKL] MOVE   [ENTER] OK",
-                "[B] BACK   [G] HOME   [T] TV",
+                "[WASD] MOVE   [ENTER] OK",
+                "[BKSP] BACK   [G] HOME   [T] TV",
                 "[P] PLAY   [−/+] VOLUME",
-                "[W] WAKE   [S] SLEEP",
-                "[D] DEVICES   [ESC] CLOSE",
+                "[O] WAKE   [Z] SLEEP",
+                "[E] DEVICES   [ESC] CLOSE",
               ]
 
               Text {
