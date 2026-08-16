@@ -320,7 +320,7 @@ class RemoteSession:
             fields = raw_line.split(";")
             if len(fields) < 10 or fields[0] != "=" or fields[2] != "IPv4":
                 continue
-            if '"rpMac=1"' not in fields[9]:
+            if '"rpMac=1"' not in fields[9] and '"rpMac=2"' not in fields[9]:
                 continue
             properties: dict[str, str] = {}
             for item in shlex.split(fields[9]):
