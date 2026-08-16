@@ -320,17 +320,14 @@ class RemoteSession:
             fields = raw_line.split(";")
             if len(fields) < 10 or fields[0] != "=" or fields[2] != "IPv4":
                 continue
+            if '"rpMac=1"' not in fields[9] and '"rpMac=2"' not in fields[9]:
+                continue
             properties: dict[str, str] = {}
             for item in shlex.split(fields[9]):
                 key, separator, value = item.partition("=")
                 if separator:
                     properties[key.lower()] = value
 
-            # Current Apple TVs advertise rpMac=2 (and some older units used 1).
-            # Macs use 0 and usually omit rpMRtID; requiring a companion remote
-            # identifier is enough to drop those.
-            if properties.get("rpmac") not in {"1", "2"}:
-                continue
             identifier = properties.get("rpmrtid", "")
             if not identifier:
                 continue
